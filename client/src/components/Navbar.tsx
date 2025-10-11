@@ -14,8 +14,8 @@ function Navbar() {
 
 
     function handleSearch() {
-        if(!searchAddress.startsWith("SP")) {
-            return alert("Please enter a mainnet stacks address")
+        if(!searchAddress.startsWith("ST")) {
+            return alert("Please enter a Testnet stacks address")
         }
 
         try {
@@ -36,8 +36,8 @@ function Navbar() {
 
       <input
         type="text"
-        placeholder="SP..."
-        className="w-96 rounded-lg bg-gray-700  px-4 py-2 text-sm"
+        placeholder="ST..."
+        className="w-96 rounded-lg bg-gray-300  px-4 py-2 text-sm"
         onChange={(e) => setSearchAddress(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
@@ -55,11 +55,11 @@ function Navbar() {
             <button
               type="button"
               onClick={() =>
-                router.push(`/${userData.profile.stxAddress.mainnet}`)
+                router.push(`/${userData.profile.stxAddress.testnet}`)
               }
               className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
-              View {abbreviateAddress(userData.profile.stxAddress.mainnet)}
+              View {abbreviateAddress(userData.profile.stxAddress.testnet)}
             </button>
             <button
               type="button"

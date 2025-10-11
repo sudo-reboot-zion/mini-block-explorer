@@ -15,6 +15,7 @@ export interface FetchAddressTransactionsArgs {
 export interface FetchAddressTransactionsResponse {
     limit: number;
     offset: number;
+    total:number;
     results: Array<{
         tx: Transaction;
         stx_sent: string;
@@ -103,4 +104,33 @@ export type TransactionInformationByType = {
 export interface TransactionsListProps {
     address: string;
     transactions: FetchAddressTransactionsResponse
+}
+
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  requirement: number;
+}
+
+export interface UserBadgeData {
+  earnedBadges: string[]; 
+  stats: {
+    transactionCount: number;
+    lastUpdated: number;
+  };
+}
+
+export interface BadgeProgress {
+  badge: Badge;
+  isEarned: boolean;
+  isEligible: boolean; 
+  progress: number;
+  progressPercentage: number; 
+}
+
+
+export interface BadgeDisplayProps {
+  earnedBadgeIds: string[];
 }
