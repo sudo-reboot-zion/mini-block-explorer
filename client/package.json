@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@stacks/connect": "^8.1.9",
+    "@stacks/connect": "^7.7.1",
     "@stacks/network": "^7.0.2",
     "@stacks/transactions": "^7.2.0",
     "lucide-react": "^0.544.0",
