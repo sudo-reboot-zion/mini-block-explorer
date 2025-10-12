@@ -1,49 +1,51 @@
 "use client";
 
-import { claimBadge, AVAILABLE_BADGES } from '@/lib/badge-contract';
-import { Gift, Loader2 } from 'lucide-react';
+import { AVAILABLE_BADGES } from '@/lib/badge-contract';
+import { useStacks } from '@/hooks/use-stacks';
+import { Gift, Loader2, AlertCircle } from 'lucide-react';
 import React, { useState } from 'react';
-import type { UserSession } from '@stacks/connect';
+import { toast } from 'sonner';
 
 interface ClaimBadgeButtonProps {
-  eligibleBadgeIds: string[]; // Badge IDs user can claim
-  userSession: UserSession | null;
-  onClaimSuccess?: () => void; // Callback to refresh data after claiming
+  eligibleBadgeIds: string[];
+  onClaimSuccess?: () => void;
 }
 
-export default function ClaimBadgeButton({ 
-  eligibleBadgeIds, 
-  userSession,
-  onClaimSuccess 
+export default function ClaimBadgeButton({
+  eligibleBadgeIds,
+  onClaimSuccess,
 }: ClaimBadgeButtonProps) {
+  const { userData, callClaimBadge } = useStacks(); // ✅ Use callClaimBadge
   const [claiming, setClaiming] = useState(false);
   const [claimingBadgeId, setClaimingBadgeId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (eligibleBadgeIds.length === 0) {
-    return null; // Don't show button if no badges to claim
-  }
-
-  if (!userSession) {
-    return null; // Don't show if no user session
+  if (eligibleBadgeIds.length === 0 || !userData) {
+    return null;
   }
 
   const handleClaim = async (badgeId: string) => {
     setClaiming(true);
     setClaimingBadgeId(badgeId);
+    setError(null);
 
     try {
-      await claimBadge(badgeId, userSession);
+      await callClaimBadge(badgeId); // ✅ Call the hook function
+      toast.success('Badge claimed!');
       
-      // Call success callback after claiming
-      if (onClaimSuccess) {
-        onClaimSuccess();
-      }
-    } catch (error) {
-      console.error("Error claiming badge:", error);
-      alert("Failed to claim badge. Please try again.");
-    } finally {
+      setTimeout(() => {
+        setClaiming(false);
+        setClaimingBadgeId(null);
+        if (onClaimSuccess) {
+          onClaimSuccess();
+        }
+      }, 3000);
+    } catch (err: unknown) {
       setClaiming(false);
       setClaimingBadgeId(null);
+      const errorMsg = err instanceof Error ? err?.message : "Failed to claim badge";
+      toast.error(errorMsg);
+      setError(errorMsg);
     }
   };
 
@@ -57,8 +59,7 @@ export default function ClaimBadgeButton({
       </div>
 
       <p className="text-gray-400 mb-4">
-        You're eligible to claim {eligibleBadgeIds.length === 1 ? 'this badge' : 'these badges'}! 
-        Click to add them to your profile.
+        You&apos;re eligible to claim {eligibleBadgeIds.length === 1 ? 'this badge' : 'these badges'}!
       </p>
 
       <div className="flex flex-col gap-3">
@@ -83,14 +84,28 @@ export default function ClaimBadgeButton({
               {isClaimingThis ? (
                 <Loader2 className="h-5 w-5 animate-spin text-green-400" />
               ) : (
-                <span className="text-sm font-medium text-green-400">
-                  Claim →
-                </span>
+                <span className="text-sm font-medium text-green-400">Claim →</span>
               )}
             </button>
           );
         })}
       </div>
+
+      {error && (
+        <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-800 flex items-start gap-3">
+          <AlertCircle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-red-400">Error:</p>
+            <p className="text-sm text-red-300">{error}</p>
+          </div>
+          <button
+            onClick={() => setError(null)}
+            className="text-red-400 hover:text-red-300 text-sm font-medium"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
     </div>
   );
 }

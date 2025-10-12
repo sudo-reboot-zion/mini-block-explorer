@@ -1,89 +1,48 @@
 "use client";
 
-import { updateUserStats } from '@/lib/badge-contract';
+import { useStacks } from '@/hooks/use-stacks';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import React, { useState } from 'react';
-import type { UserSession } from '@stacks/connect';
 import { toast } from 'sonner';
 
 interface UpdateStatsButtonProps {
   currentTxCount: number;
   onChainTxCount: number;
-  userSession: UserSession | null;
   onUpdateSuccess?: () => void;
 }
 
 export default function UpdateStatsButton({
   currentTxCount,
   onChainTxCount,
-  userSession,
   onUpdateSuccess,
 }: UpdateStatsButtonProps) {
+  const { userData, callUpdateUserStats } = useStacks();
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Don't show button if no updates needed
-  if (currentTxCount <= onChainTxCount) {
-    return null;
-  }
-
-  // Don't show if no user session
-  if (!userSession) {
+  if (currentTxCount <= onChainTxCount || !userData) {
     return null;
   }
 
   const handleUpdate = async () => {
-    if (!userSession) {
-      setError("Please connect your wallet first.");
-      return;
-    }
-
-    console.log('=== 🔥 STARTING UPDATE PROCESS ===');
-    console.log('Current TX Count:', currentTxCount);
-    console.log('User Session:', userSession ? 'Valid' : 'Invalid');
-    
     setUpdating(true);
     setError(null);
 
     try {
-      console.log('📞 About to call updateUserStats...');
+      await callUpdateUserStats(currentTxCount); 
+      toast.success('Transaction submitted!');
       
-      // This opens the wallet and waits for user response
-      await updateUserStats(currentTxCount, userSession);
-      
-      // Only reaches here if user approves
-      console.log('✅ SUCCESS! Transaction submitted!');
-      
-      toast.success('Transaction submitted! Refreshing in 5 seconds...');
-      
-      // Keep button disabled while waiting for blockchain confirmation
       setTimeout(() => {
         setUpdating(false);
         if (onUpdateSuccess) {
           onUpdateSuccess();
         }
       }, 5000);
-      
-    } catch (error: any) {
-      console.error('❌ ERROR CAUGHT:', error);
-      console.error('Error message:', error?.message);
-      console.error('Error stack:', error?.stack);
-      
-      // CRITICAL FIX: Always reset updating state on error
+    } catch (err: unknown) {
       setUpdating(false);
-      
-      // Handle different error types
-      if (error?.message?.includes("cancel") || error?.message?.includes("cancelled")) {
-        toast.error("Transaction cancelled");
-        setError("You cancelled the transaction");
-      } else if (error?.message?.includes("timeout")) {
-        toast.error("Wallet connection timeout");
-        setError("Wallet took too long to respond. Please try again.");
-      } else {
-        const errorMsg = error?.message || "Transaction failed. Please try again.";
-        toast.error(`Error: ${errorMsg}`);
-        setError(errorMsg);
-      }
+      const errorMsg = err instanceof Error ?  err?.message : "Transaction failed";
+      toast.error(errorMsg);
+      setError(errorMsg);
     }
   };
 
@@ -116,7 +75,6 @@ export default function UpdateStatsButton({
         </button>
       </div>
 
-      {/* Error message display */}
       {error && !updating && (
         <div className="mt-4 p-3 rounded-lg bg-red-500/10 border border-red-800 flex items-start gap-3">
           <AlertCircle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />

@@ -1,79 +1,99 @@
+'use client'
+
 import {
-    AppConfig,
-    showConnect,
-    type UserData,
-    UserSession
-} from "@stacks/connect"
-import {useEffect, useState, useMemo} from "react"
-import { useRouter } from 'next/navigation'
+  AppConfig,
+  showConnect,
+  openContractCall,
+  type UserData,
+  UserSession,
+} from "@stacks/connect";
+import { PostConditionMode } from "@stacks/transactions";
+import { useEffect, useState } from "react";
+import { updateUserStats, claimBadge } from "@/lib/badge-contract";
+
+const appDetails = {
+  name: "Stacks Account History",
+  icon: "https://cryptologos.cc/logos/stacks-stx-logo.png",
+};
+
+const appConfig = new AppConfig(["store_write", "publish_data"]);
+const userSession = new UserSession({ appConfig });
 
 export function useStacks() {
-    const [userData, setUserData] = useState<UserData | null>(null);
-    const router = useRouter()
+  const [userData, setUserData] = useState<UserData | null>(null);
 
-    // Create appConfig and userSession only once using useMemo
-    const appConfig = useMemo(() => new AppConfig(["store_write", "publish_data"]), []);
-    const userSession = useMemo(() => new UserSession({appConfig}), [appConfig]);
+  function connectWallet() {
+    showConnect({
+      appDetails,
+      onFinish: () => {
+        window.location.reload();
+      },
+      userSession,
+    });
+  }
 
-    function connectWallet() {
-        console.log('🔌 Connecting wallet...');
-        console.log('🔍 Available wallets:');
-        if (typeof window !== 'undefined') {
-            console.log('  - Leather:', (window as any).LeatherProvider ? '✅ Found' : '❌ Not found');
-            console.log('  - Hiro:', (window as any).HiroWalletProvider ? '✅ Found' : '❌ Not found');
-        }
-        
-        showConnect({
-            appDetails: {
-                name: "Stacks Account History",
-                icon: window.location.origin + "/next.svg"
-            },
-            onFinish: ()=>{
-                console.log('✅ Wallet connected successfully!');
-                window.location.reload();
-            },
-            onCancel: () => {
-                console.log('❌ User cancelled wallet connection');
-            },
-            userSession,
-        });
+  function disconnectWallet() {
+    userSession.signUserOut();
+    setUserData(null);
+  }
+
+  async function callUpdateUserStats(txCount: number) {
+    try {
+      if (!userData) throw new Error("User not connected");
+      
+      const options = await updateUserStats(txCount);
+      
+      await openContractCall({
+        ...options,
+        appDetails,
+        onFinish: (data) => {
+          console.log("Update stats transaction submitted:", data);
+        },
+        postConditionMode: PostConditionMode.Allow,
+      });
+    } catch (_err) {
+      const err = _err as Error;
+      console.log(err);
+      throw err;
     }
+  }
 
-    function disconnectWallet() {
-        console.log('👋 Disconnecting wallet...');
-        userSession.signUserOut();
-        router.push('/')
-        setUserData(null)
+  async function callClaimBadge(badgeId: string) {
+    try {
+      if (!userData) throw new Error("User not connected");
+      
+      const options = await claimBadge(badgeId);
+      
+      await openContractCall({
+        ...options,
+        appDetails,
+        onFinish: (data) => {
+          console.log("Claim badge transaction submitted:", data);
+        },
+        postConditionMode: PostConditionMode.Allow,
+      });
+    } catch (_err) {
+      const err = _err as Error;
+      console.log(err);
+      throw err;
     }
+  }
 
-    useEffect(()=>{
-        if (typeof window === 'undefined') return;
-        
-        try {
-            console.log('🔍 Checking wallet connection status...');
-            
-            if(userSession.isUserSignedIn()) {
-                const data = userSession.loadUserData();
-                setUserData(data);
-                console.log('✅ User is signed in:', data);
-                console.log('📍 Address:', data.profile.stxAddress.testnet);
-                console.log('🔑 Has appPrivateKey:', !!data.appPrivateKey);
-            } else if (userSession.isSignInPending()) {
-                console.log('⏳ Sign-in pending, handling...');
-                userSession.handlePendingSignIn().then((userData)=>{
-                    setUserData(userData);
-                    console.log('✅ Sign-in completed:', userData);
-                })
-            } else {
-                console.log('❌ No user signed in');
-            }
-        } catch (error) {
-            // Clear corrupted session data
-            console.error('❌ Session error, clearing localStorage:', error);
-            localStorage.clear();
-            window.location.reload();
-        }
-    },[userSession]) // Add userSession as dependency
+  useEffect(() => {
+    if (userSession.isSignInPending()) {
+      userSession.handlePendingSignIn().then((userData) => {
+        setUserData(userData);
+      });
+    } else if (userSession.isUserSignedIn()) {
+      setUserData(userSession.loadUserData());
+    }
+  }, []);
 
-    return {userData, connectWallet, disconnectWallet, userSession}
+  return {
+    userData,
+    connectWallet,
+    disconnectWallet,
+    callUpdateUserStats,
+    callClaimBadge,
+  };
 }

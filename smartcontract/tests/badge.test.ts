@@ -12,7 +12,7 @@ describe("Badge System Tests", () => {
   describe("User Statistics", () => {
     it("should allow user to update their stats", () => {
       const response = simnet.callPublicFn(
-        "badge",  // Changed from "badge-system"
+        "badge",  
         "update-user-stats",
         [Cl.uint(5)],
         wallet1
@@ -23,7 +23,7 @@ describe("Badge System Tests", () => {
 
     it("should reject invalid stats (zero transactions)", () => {
       const response = simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",
         "update-user-stats",
         [Cl.uint(0)],
         wallet1
@@ -34,14 +34,14 @@ describe("Badge System Tests", () => {
     
     it("should correctly store and retrieve user stats", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge", 
         "update-user-stats",
         [Cl.uint(10)],
         wallet1
       );
       
       const stats = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge", 
         "get-user-stats",
         [Cl.principal(wallet1)],
         wallet1
@@ -57,14 +57,14 @@ describe("Badge System Tests", () => {
   describe("Badge Claiming", () => {
     it("should allow user to claim badge when eligible", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",  
         "update-user-stats",
         [Cl.uint(1)],
         wallet1
       );
       
       const response = simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",  
         "claim-badge",
         [Cl.stringAscii("first-tx")],
         wallet1
@@ -75,7 +75,7 @@ describe("Badge System Tests", () => {
 
     it("should prevent claiming badge without meeting requirements", () => {
       const response = simnet.callPublicFn(
-        "badge",  // Changed
+        "badge", 
         "claim-badge",
         [Cl.stringAscii("active-user")],
         wallet2
@@ -86,21 +86,21 @@ describe("Badge System Tests", () => {
 
     it("should prevent claiming same badge twice", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",  
         "update-user-stats",
         [Cl.uint(10)],
         wallet1
       );
       
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",  
         "claim-badge",
         [Cl.stringAscii("active-user")],
         wallet1
       );
       
       const response = simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "claim-badge",
         [Cl.stringAscii("active-user")],
         wallet1
@@ -113,7 +113,7 @@ describe("Badge System Tests", () => {
   describe("Badge Information Retrieval", () => {
     it("should retrieve correct badge metadata", () => {
       const badgeInfo = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "get-badge-info",
         [Cl.stringAscii("first-tx")],
         wallet1
@@ -130,7 +130,7 @@ describe("Badge System Tests", () => {
 
     it("should return none for non-existent badge", () => {
       const badgeInfo = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "get-badge-info",
         [Cl.stringAscii("fake-badge")],
         wallet1
@@ -141,21 +141,21 @@ describe("Badge System Tests", () => {
 
     it("should retrieve user's earned badges", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "update-user-stats",
         [Cl.uint(1)],
         wallet1
       );
       
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "claim-badge",
         [Cl.stringAscii("first-tx")],
         wallet1
       );
       
       const badges = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "get-user-badges",
         [Cl.principal(wallet1)],
         wallet1
@@ -166,7 +166,7 @@ describe("Badge System Tests", () => {
 
     it("should return empty list for user with no badges", () => {
       const badges = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "get-user-badges",
         [Cl.principal(wallet2)],
         wallet2
@@ -179,14 +179,14 @@ describe("Badge System Tests", () => {
   describe("Badge Eligibility", () => {
     it("should correctly identify eligible badges", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "update-user-stats",
         [Cl.uint(10)],
         wallet1
       );
       
       const isEligible = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "is-eligible",
         [Cl.principal(wallet1), Cl.stringAscii("active-user")],
         wallet1
@@ -204,7 +204,7 @@ describe("Badge System Tests", () => {
       );
       
       const isEligible = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "is-eligible",
         [Cl.principal(wallet1), Cl.stringAscii("power-user")],
         wallet1
@@ -215,21 +215,21 @@ describe("Badge System Tests", () => {
 
     it("should return false after badge is already claimed", () => {
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "update-user-stats",
         [Cl.uint(1)],
         wallet1
       );
       
       simnet.callPublicFn(
-        "badge",  // Changed
+        "badge",   
         "claim-badge",
         [Cl.stringAscii("first-tx")],
         wallet1
       );
       
       const isEligible = simnet.callReadOnlyFn(
-        "badge",  // Changed
+        "badge",   
         "is-eligible",
         [Cl.principal(wallet1), Cl.stringAscii("first-tx")],
         wallet1

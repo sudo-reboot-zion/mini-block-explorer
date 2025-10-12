@@ -79,7 +79,10 @@ export function TransactionDetail({ result }: TransactionDetailProps) {
     getTransactionInformationByType(result);
 
   return (
-    <div className="flex items-center p-4 border-l-2 border-transparent hover:border-blue-500 transition-all justify-between">
+    <Link 
+      href={`/transaction/${result.tx.tx_id}`}
+      className="flex items-center p-4 border-l-2 border-transparent hover:border-blue-500 hover:bg-gray-900/50 transition-all justify-between cursor-pointer"
+    >
       <div className="flex items-center gap-4">
         <Icon className="h-10 w-10 rounded-full p-2 border border-gray-700" />
 
@@ -97,10 +100,13 @@ export function TransactionDetail({ result }: TransactionDetailProps) {
             <span>•</span>
             <span className="font-normal">
               By{" "}
-              <Link
-                href={`/address/${result.tx.sender_address}`}
-                className="hover:underline transition-all"
-              >{`${abbreviateAddress(result.tx.sender_address)}`}</Link>
+              <span
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                className="hover:underline hover:text-blue-400 transition-all cursor-pointer"
+              >{`${abbreviateAddress(result.tx.sender_address)}`}</span>
             </span>
           </div>
         </div>
@@ -111,7 +117,7 @@ export function TransactionDetail({ result }: TransactionDetailProps) {
           <span>{abbreviateTxnId(result.tx.tx_id)}</span>
           <span>•</span>
           <span suppressHydrationWarning>
-            {new Date(result.tx.block_time).toLocaleTimeString()}
+            {new Date(result.tx.block_time * 1000).toLocaleTimeString()}
           </span>
         </div>
 
@@ -121,6 +127,6 @@ export function TransactionDetail({ result }: TransactionDetailProps) {
           <span>Nonce {result.tx.nonce}</span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

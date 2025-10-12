@@ -14,7 +14,6 @@ export default function Home() {
     );
   }
 
-  // If user's wallet is connected, just redirect to the /ST... page
-  // to show their profile
+
   redirect(`/${userData.profile.stxAddress.testnet}`);
 }

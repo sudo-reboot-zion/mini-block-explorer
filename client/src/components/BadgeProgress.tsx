@@ -30,7 +30,7 @@ export default function BadgeProgress({
           <TrendingUp className="h-6 w-6" />
           <h2 className="text-xl font-bold">Badge Progress</h2>
         </div>
-        <p className="text-gray-500">🎉 Congratulations! You've earned all available badges!</p>
+        <p className="text-gray-500">🎉 Congratulations! You&apos;ve earned all available badges!</p>
       </div>
     );
   }

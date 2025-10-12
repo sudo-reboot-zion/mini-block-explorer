@@ -134,3 +134,16 @@ export interface BadgeProgress {
 export interface BadgeDisplayProps {
   earnedBadgeIds: string[];
 }
+
+
+export interface UserStats {
+  transactionCount: number;
+  lastUpdated: number;
+}
+
+export interface Badge {
+  id: string;
+  name: string;
+  description: string;
+  requirement: number;
+}

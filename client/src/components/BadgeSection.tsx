@@ -24,37 +24,36 @@ export default function BadgeSection({
   onChainTxCount,
   transactionCount,
 }: BadgeSectionProps) {
-  const { userData, userSession } = useStacks(); // GET userSession FROM HOOK
+  const { userData } = useStacks(); 
 
   const isOwnProfile = userData?.profile.stxAddress.testnet === address;
 
   return (
     <div className="grid grid-cols-1 gap-6">
-      {/* Stats Update */}
-      {isOwnProfile && actualTxCount > onChainTxCount && userSession && (
-        <UpdateStatsButton
-          currentTxCount={actualTxCount}
-          onChainTxCount={onChainTxCount}
-          userSession={userSession}
-          onUpdateSuccess={() => {
-            window.location.reload();
-          }}
-        />
-      )}
 
-      {/* Claimable Badges */}
-      {isOwnProfile && eligibleBadgeIds.length > 0 && userSession && (
-        <ClaimBadgeButton
-          eligibleBadgeIds={eligibleBadgeIds}
-          userSession={userSession}
-          onClaimSuccess={() => {
-            window.location.reload();
-          }}
-        />
-      )}
+          {isOwnProfile && actualTxCount > onChainTxCount && (
+            <UpdateStatsButton
+              currentTxCount={actualTxCount}
+              onChainTxCount={onChainTxCount}
+              onUpdateSuccess={() => {
+                window.location.reload();
+              }}
+            />
+          )}
 
-      <BadgeDisplay earnedBadgeIds={earnedBadgeIds} />
-      <BadgeProgress earnedBadgeIds={earnedBadgeIds} transactionCount={transactionCount} />
+          {isOwnProfile && eligibleBadgeIds.length > 0 && (
+            <ClaimBadgeButton
+              eligibleBadgeIds={eligibleBadgeIds}
+              onClaimSuccess={() => {
+                window.location.reload();
+              }}
+            />
+          )}
+
+          <BadgeDisplay earnedBadgeIds={earnedBadgeIds} />
+          <BadgeProgress earnedBadgeIds={earnedBadgeIds} transactionCount={transactionCount} />
+      
+    
     </div>
   );
 }

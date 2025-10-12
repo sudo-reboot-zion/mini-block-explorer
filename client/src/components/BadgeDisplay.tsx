@@ -67,7 +67,7 @@ export default function BadgeDisplay({ earnedBadgeIds }: BadgeDisplayProps) {
                 <IconComponent className={`h-8 w-8 ${badgeStyle.color}`} />
               </div>
               <h3 className="font-semibold text-center">{badge.name}</h3>
-              <p className="text-xs text-gray-500 text-center">{badge.description}</p>
+              <p className="text-xs text-white font-bold text-center">{badge.description}</p>
             </div>
           );
         })}
